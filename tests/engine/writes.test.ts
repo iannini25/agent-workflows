@@ -3,6 +3,7 @@
  * records what it was asked and answers from a script: the requests a run
  * sends, with the mutations the engine owns.
  */
+import * as fs from "node:fs";
 import { describe, expect, it } from "vitest";
 import { gitWrites } from "../../engine/git.js";
 import { GitHubError, isServerError, type RestRequest, type Transport } from "../../engine/github.js";
@@ -1342,6 +1343,29 @@ describe("githubReader", () => {
       { rest: { method: "GET", path: "/repos/o/r/actions/jobs/12/logs", text: true } },
       { rest: { method: "GET", path: "/repos/o/r/actions/jobs/13/logs", text: true } },
     ]);
+  });
+
+  describe("labellers", () => {
+    it("reads the actors who added the named label from issue events", async () => {
+      const { transport, sent } = recording(() => [
+        { event: "labeled", label: { name: "agent:review" }, actor: { login: "alice" } },
+        { event: "labeled", label: { name: "other" }, actor: { login: "bob" } },
+        { event: "unlabeled", label: { name: "agent:review" }, actor: { login: "carol" } },
+        { event: "labeled", label: { name: "agent:review" }, actor: null },
+      ]);
+      expect(await githubReader(REPO, transport).labellers(7, "agent:review")).toEqual(["alice", ""]);
+      expect(sent).toEqual([{ rest: { method: "GET", path: "/repos/o/r/issues/7/events?per_page=100&page=1" } }]);
+    });
+  });
+
+  it("exercises every method on githubReader in this suite", () => {
+    const source = fs.readFileSync(new URL("./writes.test.ts", import.meta.url), "utf8");
+    const start = source.indexOf('describe("githubReader"');
+    const end = source.indexOf('describe("a server error"');
+    const block = source.slice(start, end);
+    const methods = Object.keys(githubReader(REPO, recording(() => ({})).transport));
+    const missing = methods.filter((name) => !new RegExp(`\\.${name}\\(`).test(block));
+    expect(missing).toEqual([]);
   });
 });
 

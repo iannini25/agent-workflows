@@ -398,14 +398,14 @@ describe("each reusable sets its subcommands' required inputs", () => {
    * workflow, with the env its job and itself give it: by `npm exec`, or by
    * the installed binary's quoted path, as fix's runner is.
    */
-  const subcommandSteps = (subcommand: Runner | Command): readonly Readonly<Record<string, unknown>>[] => {
+  const subcommandSteps = (subcommand: Runner | Command): readonly { readonly merged: Readonly<Record<string, unknown>>; readonly own: Readonly<Record<string, unknown>> }[] => {
     const workflowName = subcommand in RUNNERS ? subcommand : workflowOf(subcommand as Command);
     const workflow = parse(fs.readFileSync(path.join(".github", "workflows", `${workflowName}.yml`), "utf8")) as {
       readonly jobs: Readonly<Record<string, Job>>;
     };
     const invokes = new RegExp(`agent-workflows"? ${subcommand}\\s*$`, "m");
     return Object.values(workflow.jobs).flatMap((job) =>
-      (job.steps ?? []).filter((step) => invokes.test(step.run ?? "")).map((step) => ({ ...job.env, ...step.env })),
+      (job.steps ?? []).filter((step) => invokes.test(step.run ?? "")).map((step) => ({ merged: { ...job.env, ...step.env }, own: step.env ?? {} })),
     );
   };
 
@@ -423,15 +423,24 @@ describe("each reusable sets its subcommands' required inputs", () => {
     }
   });
 
+  const EXPECTED_RUN_URL = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}";
+  const ACTIONS_ENV_ALLOWLIST = new Set(["NPM_CONFIG_USERCONFIG", "NODE_AUTH_TOKEN", "GH_TOKEN", "CONFLICTS"]);
+
   it.each([...RUNNER_NAMES, ...COMMAND_NAMES.filter((command) => !SERVICE_ONLY.includes(workflowOf(command)))])("%s", (subcommand) => {
     const steps = subcommandSteps(subcommand);
-    const required = Object.entries(declarationOf(subcommand).inputs as Inputs)
+    const inputs = declarationOf(subcommand).inputs as Inputs;
+    const required = Object.entries(inputs)
       .filter(([, input]) => input.required)
       .map(([name]) => name);
 
     expect(steps).toHaveLength(1);
-    for (const env of steps) {
-      expect(required.filter((name) => typeof env[name] !== "string" || env[name] === "")).toEqual([]);
+    for (const { merged, own } of steps) {
+      expect(required.filter((name) => typeof merged[name] !== "string" || merged[name] === "")).toEqual([]);
+      if ("RUN_URL" in inputs) {
+        expect(merged.RUN_URL).toBe(EXPECTED_RUN_URL);
+      }
+      const undeclared = Object.keys(own).filter((name) => !(name in inputs) && !ACTIONS_ENV_ALLOWLIST.has(name));
+      expect(undeclared).toEqual([]);
     }
   });
 });

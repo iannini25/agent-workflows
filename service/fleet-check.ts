@@ -176,9 +176,10 @@ const readRepository = async (github: FleetGitHub, repo: string, packageName: st
   // that file's text: a linked CONTEXT.md reading as GLOSSARY.md reads is the
   // cutover's bridge (#959), as doctor finds it in a checkout.
   const contextLinksToGlossary =
-    files.get(CONTEXT_FILE) === "symlink" &&
+    files.has(CONTEXT_FILE) &&
     files.has(GLOSSARY_FILE) &&
     (await github.fileWith(repo, CONTEXT_FILE, token)) === (await github.fileWith(repo, GLOSSARY_FILE, token));
+  if (contextLinksToGlossary) files.set(CONTEXT_FILE, "symlink");
   // The callers as `doctor` finds them in a checkout: every `.yml` and `.yaml` file there, a symlink as the file it names (#842), in filename order.
   const workflows = ((await github.entriesWith(repo, WORKFLOW_DIR, token)) ?? [])
     .filter((entry) => (entry.type === "file" || entry.type === "symlink") && (entry.name.endsWith(".yml") || entry.name.endsWith(".yaml")))

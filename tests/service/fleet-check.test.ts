@@ -350,12 +350,13 @@ describe("the fleet check reads, and reads only (#825)", () => {
       installations: {
         owner: {
           bridged: { ...CLEAN, files: { ...CLEAN.files, "CONTEXT.md": "# Context\n" }, symlinks: ["CONTEXT.md"] },
+          bridgedListedAsFile: { ...CLEAN, files: { ...CLEAN.files, "CONTEXT.md": "# Context\n" } },
           separate: { ...CLEAN, files: { ...CLEAN.files, "CONTEXT.md": "# Older\n" } },
         },
       },
     });
 
-    expect(heads(lines)).toEqual(["owner/bridged: ok", expect.stringMatching(/^owner\/separate: /)]);
+    expect(heads(lines)).toEqual(["owner/bridged: ok", "owner/bridgedListedAsFile: ok", expect.stringMatching(/^owner\/separate: /)]);
     expect(lines.join("\n")).toMatch(/domain model: There is `CONTEXT.md` at the repository root beside `GLOSSARY.md`/);
     expect(code).toBe(1);
   });

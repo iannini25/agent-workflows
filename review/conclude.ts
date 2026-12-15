@@ -172,7 +172,7 @@ type Inputs = InputValues<(typeof COMMANDS)["review:conclude"]["inputs"]>;
 
 const endingOf = (inputs: Inputs, publishReason: string | undefined): Ending => {
   if (inputs.PROCEED === "false") return { kind: "refused" };
-  const runUrl = workflowRunUrl(inputs);
+  const runUrl = inputs.RUN_URL || workflowRunUrl(inputs);
   // Within GitHub's limit (#391), cut in the reason and never in the loop's lines.
   const stoppedWith = (reason: string): Ending => ({
     kind: "stopped",
@@ -285,7 +285,7 @@ const errorVerdict = async (inputs: Inputs, workflow: Writer, description: strin
   if (sha === "") {
     console.log("::warning::The review job named no reviewed commit, so no error verdict was posted.");
   } else {
-    const runUrl = workflowRunUrl(inputs);
+    const runUrl = inputs.RUN_URL || workflowRunUrl(inputs);
     await tolerated(
       `Could not post the failed \`${VERDICT_CONTEXT}\` verdict for ${sha}. The failure comment on the pull request is the only record of this run.`,
       () =>

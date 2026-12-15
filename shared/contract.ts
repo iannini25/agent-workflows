@@ -1560,6 +1560,7 @@ export const COMMANDS = {
       STOP: { required: false, default: "", accepts: ["budget spent", "no progress"] },
       FIX_ROUND_BUDGET: EMPTY,
       FIX_ROUNDS_SPENT: EMPTY,
+      RUN_URL: EMPTY,
       PUBLISH_DIR: readsFromCommand("review:publish", REVIEW_PUBLISH, {
         "published.json": "sometimes",
         "failure_reason.txt": "sometimes",

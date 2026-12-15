@@ -2869,6 +2869,7 @@ with `GH_TOKEN`.
 | `STOP` | optional | `""` | Accepts `budget spent` or `no progress`: the stop the review's verdict row records, where a review recommending changes asked for no round because of one. Empty is none. |
 | `FIX_ROUND_BUDGET` | optional | `""` | The fix-round budget `review:budget` decided from, for the stop comment. |
 | `FIX_ROUNDS_SPENT` | optional | `""` | The rounds `review:budget` counted as spent, empty where it could not count them. |
+| `RUN_URL` | optional | `""` | The link to the run shown on the failure comment and error verdict, when given directly by the orchestrator. |
 | `PUBLISH_DIR` | directory | | `review:publish`'s `OUTPUT_DIR`. Reads `published.json` (where written) and `failure_reason.txt` (where written). |
 | `GITHUB_SERVER_URL` | optional | `""` | With the next two, the link to the run the failure comment and the error verdict name. |
 | `GITHUB_REPOSITORY` | optional | `""` | See `GITHUB_SERVER_URL`. |

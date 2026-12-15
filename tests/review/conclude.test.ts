@@ -99,6 +99,7 @@ const INPUTS = (over: Partial<Inputs> = {}): Inputs => ({
   STOP: "",
   FIX_ROUND_BUDGET: "3",
   FIX_ROUNDS_SPENT: "0",
+  RUN_URL: "",
   PUBLISH_DIR: dir,
   GITHUB_SERVER_URL: "https://github.com",
   GITHUB_REPOSITORY: "o/r",

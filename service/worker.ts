@@ -1538,6 +1538,7 @@ const runReview = async (job: ReviewJob, edges: JobEdges): Promise<readonly Phas
       MINT_OUTCOME: mintOutcome,
       DOWNLOAD_OUTCOME: finished ? "success" : "",
       PUBLISH_OUTCOME: publishOutcome,
+      RUN_URL: serviceRunUrl(job.appLogin, job.id),
       FIX_ROUND_BUDGET: budget["budget"],
       FIX_ROUNDS_SPENT: budget["spent"],
     },

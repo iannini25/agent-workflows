@@ -1592,6 +1592,7 @@ jobs:
           STOP: ${{ needs.review.outputs.stop }}
           FIX_ROUND_BUDGET: ${{ needs.review.outputs.fix-round-budget }}
           FIX_ROUNDS_SPENT: ${{ needs.review.outputs.fix-rounds-spent }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: npm exec --prefix "$RUNNER_TEMP" --yes --package=@jeffwlawson/agent-workflows@0.9.28 -- agent-workflows review:conclude
 
       # Glue only Actions can do (ADR 0003): what conclude reports, copied into

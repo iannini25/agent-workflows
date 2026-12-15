@@ -490,7 +490,7 @@ const postReview = async (
   } catch (error) {
     if (error instanceof LimitReached) throw error;
     if (!(error instanceof WriteFailed)) throw error;
-    if (!isServerError(error.cause)) throw new Error(NOT_POSTED, { cause: error });
+    if (!isServerError(error.cause)) throw new Error(`${NOT_POSTED} (${describe(error.cause)})`, { cause: error });
     console.log(`::warning::GitHub answered the review with a server error (${error.message}), so whether it was posted is read back.`);
     let reviews;
     try {
@@ -504,7 +504,7 @@ const postReview = async (
     const posted = reviews.findLast(
       (review) => review.commit === variables.commitOID && normalised(review.body) === normalised(variables.body),
     );
-    if (posted === undefined) throw new Error(NOT_POSTED, { cause: error });
+    if (posted === undefined) throw new Error(`${NOT_POSTED} (${describe(error.cause)})`, { cause: error });
     console.log(`The review is on the pull request after all, at ${posted.url}; going on as if the post had answered.`);
     return posted.url;
   }

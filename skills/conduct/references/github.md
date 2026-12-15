@@ -67,3 +67,14 @@ gh api -X POST repos/<owner>/<repo>/pulls/<n>/reviews -f commit_id=<sha> -f even
 ```
 
 Each finding: the file and line, what is wrong, what done looks like. Where the finding is the brief's own mistake, say so, and give the corrected criterion with its reason: the fix agent reads the review, and the brief alone would send it back to the mistake.
+
+## Prompt eval waivers
+
+When `prompt-evals.yml` (`comparison`) fails because a prompt change has no applicable golden-PR eval case and the review opens a `*needs you*` finding asking for an `Eval-Waiver:` line, add it to the pull request body via `PATCH` while preserving the existing `<!-- agent:status -->` and `<!-- agent:summary -->` blocks:
+
+```bash
+# Read pulls/<n> (.body) first, append "\n\nEval-Waiver: <reason>", and PATCH it back:
+gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<file>
+```
+
+Keep `Eval-Waiver:` in the pull request body by default (see `evals/README.md`). After patching, wait for `comparison` to turn green, then resolve the `*needs you*` thread or trigger a re-review with `agent:review` alone if needed.
